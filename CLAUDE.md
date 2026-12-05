@@ -101,7 +101,6 @@ import { env } from "~/data/env/server";
 - **tests/e2e/**: Playwright E2E tests (\*.e2e.ts pattern)
 - **tests/unit/**: Vitest unit tests (\*.test.ts pattern); colocated tests (e.g. `lib/logger.test.ts`) also run in
   the `unit` project
-- **tests/integration/**: Storybook integration tests
 
 ### Feature Module Structure
 

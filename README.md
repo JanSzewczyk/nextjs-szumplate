@@ -541,7 +541,6 @@ nextjs-szumplate/
 ├── stories/              # Standalone Storybook stories
 ├── tests/
 │   ├── e2e/              # Playwright end-to-end tests
-│   ├── integration/      # Storybook integration test setup
 │   └── unit/             # Vitest unit tests
 ├── types/                # Global TypeScript type declarations
 ├── utils/                # Shared utility functions
@@ -566,7 +565,7 @@ nextjs-szumplate/
 - **`data/env/`** — T3 Env type-safe environment variable definitions (server + client)
 - **`features/`** — Feature-based modules with related components, Zod schemas, and server actions
 - **`lib/`** — Utilities, helpers, and third-party library configurations (logger)
-- **`tests/`** — Test files organized by type: unit (Vitest), integration (Storybook), and E2E (Playwright)
+- **`tests/`** — Test files organized by type: unit (Vitest) and E2E (Playwright)
 
 ### Important Configuration Files
 

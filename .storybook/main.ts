@@ -5,8 +5,8 @@ process.env.STORYBOOK = "true";
 
 const tags: PresetValue<TagsOptions | undefined> = {
   "test-only": {
-    excludeFromDocsStories: true,
-    excludeFromSidebar: false
+    hideFromAutodocs: true,
+    hideFromSidebar: false
   }
 };
 
@@ -26,10 +26,6 @@ export default defineMain({
   staticDirs: ["../public"],
   stories: ["../**/*.mdx", "../**/*.stories.@(js|jsx|ts|tsx)"],
   tags,
-  typescript: {
-    check: true,
-    reactDocgen: "react-docgen"
-  },
   viteFinal: async (config) => {
     const { mergeConfig } = await import("vite");
     const { fileURLToPath } = await import("url");

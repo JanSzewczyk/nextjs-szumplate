@@ -25,7 +25,7 @@ features/{domain}/
 │   │   └── {domain}-actions.test.ts
 │   ├── db/
 │   │   ├── schema.ts               # Drizzle tables + ORM-bound types
-│   │   ├── queries.ts              # SELECT — SupabaseServiceResult<T>
+│   │   ├── queries.ts              # SELECT — [ServiceError, null] | [null, T]
 │   │   ├── mutations.ts            # INSERT/UPDATE/DELETE
 │   │   └── index.ts               # re-exports schema + queries + mutations
 │   ├── services/
@@ -200,18 +200,18 @@ Each layer imports only downward — never from the layer above.
 
 ## Return types per layer
 
-| Layer                  | Type                                                                     |
-| ---------------------- | ------------------------------------------------------------------------ |
-| DB queries / mutations | `SupabaseServiceResult<T>` → `[SupabaseServiceError, null] \| [null, T]` |
-| Permissions            | `SupabaseServiceResult<void>`                                            |
-| Service reads          | `SupabaseServiceResult<T>` — wrap with `React.cache()`                   |
-| Service mutations      | `ServiceResult<BaseServiceError, T>`                                     |
-| Actions                | `ActionResponse<T>` from `~/lib/action-types`                            |
+| Layer                  | Type                                          |
+| ---------------------- | --------------------------------------------- |
+| DB queries / mutations | `[ServiceError, null] \| [null, T]`           |
+| Permissions            | `[ServiceError, null] \| [null, void]`        |
+| Service reads          | the same tuple — wrap with `React.cache()`    |
+| Service mutations      | `[ServiceError, null] \| [null, T]`           |
+| Actions                | `ActionResponse<T>` from `~/lib/action-types` |
 
 Import sources:
 
-- `~/lib/supabase/errors` — `SupabaseServiceResult`, `SupabaseServiceError`, `categorizeSupabaseError`
-- `~/lib/services/errors` — `ServiceResult`, `BaseServiceError`
+- `~/lib/service-error` — `ServiceError`, `ServiceErrorCode`, `categorizeServiceError`
+- `~/lib/with-retry` — `withRetry`
 - `~/lib/action-types` — `ActionResponse`, `RedirectAction`, `isActionSuccess`, `isActionFailed`
 
 ---
@@ -259,7 +259,7 @@ export async function createTemplateAction(
 
 - No business logic in actions — delegate entirely to the service.
 - `revalidatePath` only on success.
-- `map-service-error.ts` translates `BaseServiceError.code` to Polish user strings. Never expose internal codes.
+- `map-service-error.ts` translates `ServiceError.code` to Polish user strings. Never expose internal codes.
 
 ---
 
@@ -320,7 +320,7 @@ type Props = { onUpdateStatusAction(id: string, status: ProjectStatus): ActionRe
 
 ## DB layer rules
 
-- `categorizeSupabaseError(error, "ResourceName")` in every `catch` block — never throw across layer boundaries.
+- `categorizeServiceError(error, "ResourceName")` in every `catch` block — never throw across layer boundaries.
 - Register new tables in `lib/supabase/schema.ts`.
 - Logger: `createLogger({ module: "domain-db" })`.
 - DTO/view types (the shape returned to callers) live in `types/`, not in `queries.ts`. Query functions import them from `types/` for their return type annotations.
@@ -340,7 +340,7 @@ export async function updateFoo({
   fooId: string;
   data: FooData;
   dbClient?: DbClient;
-}): Promise<SupabaseServiceResult<Foo>> { ... }
+}): Promise<[ServiceError, null] | [null, Foo]> { ... }
 ```
 
 ### Transaction ownership
@@ -349,7 +349,7 @@ export async function updateFoo({
 
 ```ts
 import { withTransaction } from "~/lib/supabase/db";
-import { categorizeSupabaseError } from "~/lib/supabase/errors";
+import { categorizeServiceError } from "~/lib/service-error";
 
 try {
   await withTransaction(async (tx) => {
@@ -360,7 +360,7 @@ try {
     if (bErr) throw bErr;
   });
 } catch (error) {
-  const serviceError = categorizeSupabaseError(error, "ResourceName");
+  const serviceError = categorizeServiceError(error, "ResourceName");
   logger
     .withMetadata({ userId, operation: "...", errorCode: serviceError.code })
     .error("Transaction failed");
@@ -390,8 +390,8 @@ import "server-only";
 
 export async function canAddTemplate(
   contractorId: string,
-): Promise<SupabaseServiceResult<void>> {
-  if (overLimit) return [SupabaseServiceError.limitExceeded(max), null];
+): Promise<[ServiceError, null] | [null, void]> {
+  if (overLimit) return [ServiceError.validation(`Limit of ${max} templates reached`), null];
   return [null, undefined];
 }
 ```

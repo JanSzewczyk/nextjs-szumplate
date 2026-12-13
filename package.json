@@ -39,7 +39,7 @@
     "@loglayer/transport-pino": "^3.3.0",
     "@szum-tech/design-system": "^3.21.9",
     "@t3-oss/env-nextjs": "^0.13.8",
-    "@tailwindcss/postcss": "^4.3.3",
+    "@tailwindcss/postcss": "^4.3.5",
     "babel-plugin-react-compiler": "^1.0.0",
     "loglayer": "^9.4.0",
     "lucide-react": "^1.66.0",
@@ -80,7 +80,7 @@
     "serve": "^14.2.5",
     "storybook": "^11.0.2",
     "storybook-addon-tag-badges": "^4.1.2",
-    "tailwindcss": "^4.3.3",
+    "tailwindcss": "^4.3.5",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vitest": "^5.0.5"
   }

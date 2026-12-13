@@ -176,11 +176,6 @@ The app uses `next-themes` for dark/light/system theme switching:
 - Pino externalized for server-side logging
 - Bundle analyzer available via `ANALYZE=true`
 
-## Rules
-
-Detailed conventions live in `.claude/rules/` (code-style, ui-szum-tech-design-system, feature-architecture,
-db-patterns, nextjs-page-layout-patterns). Read the relevant file before touching that area.
-
 ## Conventions
 
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/) for semantic release

@@ -526,7 +526,6 @@ Any Client Component that imports this module will fail the build — catching t
 
 ```
 nextjs-szumplate/
-├── .claude/              # Claude Code configuration (agents, skills, hooks)
 ├── .github/
 │   └── workflows/        # GitHub Actions workflows (CI/CD)
 ├── .storybook/           # Storybook configuration and themes
@@ -557,7 +556,6 @@ nextjs-szumplate/
 
 ### Key Directories
 
-- **`.claude/`** — Claude Code configuration (agents, skills, hooks, project context)
 - **`.github/workflows/`** — CI/CD automation (PR checks, CodeQL, releases)
 - **`.storybook/`** — Storybook setup for component development and documentation
 - **`app/`** — Next.js App Router with Server/Client Components, layouts, and API routes

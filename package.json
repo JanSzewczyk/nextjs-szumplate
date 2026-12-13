@@ -54,10 +54,10 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "^2.6.11",
     "@chromatic-com/storybook": "^5.6.1",
-    "@playwright/test": "^1.64.1",
+    "@playwright/test": "^1.66.0",
     "@storybook-community/storybook-dark-mode": "^8.0.0",
     "@storybook/addon-a11y": "^11.0.2",
     "@storybook/addon-docs": "^11.0.2",
@@ -75,7 +75,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/ui": "^5.1.2",
     "knip": "^6.56.0",
-    "playwright": "^1.64.1",
+    "playwright": "^1.66.0",
     "semantic-release": "^25.0.9",
     "serve": "^14.2.8",
     "storybook": "^11.0.2",

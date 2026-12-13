@@ -65,7 +65,7 @@
     "@storybook/nextjs-vite": "^11.0.5",
     "@szum-tech/semantic-release-config": "^2.3.7",
     "@testing-library/dom": "^10.4.2",
-    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/jest-dom": "^8.0.0",
     "@total-typescript/ts-reset": "^0.6.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",

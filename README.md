@@ -113,7 +113,7 @@ back, relax, and get ready to conquer the whole world with your new awesome app!
 
 Before you begin, ensure you have the following installed:
 
-- **Node.js** (version 24.x or higher)
+- **Node.js** (version 26.13 or higher)
 - **npm** package manager
 - **Git** for version control
 

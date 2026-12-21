@@ -37,7 +37,7 @@
   "dependencies": {
     "@loglayer/transport-log-file-rotation": "^3.3.0",
     "@loglayer/transport-pino": "^3.3.0",
-    "@szum-tech/design-system": "^3.21.9",
+    "@szum-tech/design-system": "^5.4.0",
     "@t3-oss/env-nextjs": "^0.13.8",
     "@tailwindcss/postcss": "^4.3.5",
     "babel-plugin-react-compiler": "^1.0.0",

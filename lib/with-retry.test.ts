@@ -4,7 +4,7 @@ import { withRetry } from "~/lib/with-retry";
 const unavailable = new ServiceError(ServiceErrorCode.UNAVAILABLE, "Service unavailable", true);
 
 describe("withRetry", () => {
-  it("repeats a retryable failure until it succeeds", async () => {
+  test("repeats a retryable failure until it succeeds", async () => {
     const operation = vi
       .fn<() => Promise<[ServiceError, null] | [null, string]>>()
       .mockResolvedValueOnce([unavailable, null])
@@ -16,7 +16,7 @@ describe("withRetry", () => {
     expect(operation).toHaveBeenCalledTimes(2);
   });
 
-  it("returns a non-retryable failure at once", async () => {
+  test("returns a non-retryable failure at once", async () => {
     const notFound = ServiceError.notFound("Order");
     const operation = vi.fn<() => Promise<[ServiceError, null] | [null, string]>>().mockResolvedValue([notFound, null]);
 

@@ -154,7 +154,7 @@ export default function Home() {
                 return (
                   <Card className="bg-card transition-shadow hover:shadow-lg" key={feature.title}>
                     <CardHeader>
-                      <div className="bg-primary/10 mb-4 flex size-12 items-center justify-center rounded-lg">
+                      <div className="bg-primary/10 mb-4 flex size-12 items-center justify-center rounded">
                         <Icon className="text-primary size-6" />
                       </div>
                       <CardTitle className="text-heading-h3">{feature.title}</CardTitle>
@@ -193,7 +193,7 @@ export default function Home() {
                     <div className="from-primary/5 via-primary/2 absolute inset-0 bg-linear-to-br to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
                     <CardHeader className="relative">
                       <div className="mb-4 flex items-start justify-between">
-                        <div className="bg-primary/10 flex size-12 items-center justify-center rounded-xl">
+                        <div className="bg-primary/10 flex size-12 items-center justify-center rounded">
                           <Icon className="text-primary size-6" />
                         </div>
                         <div className="flex gap-2">
@@ -346,7 +346,7 @@ export default function Home() {
                     <CardDescription>{item.description}</CardDescription>
                   </CardHeader>
                   <CardContent className="relative">
-                    <div className="bg-muted rounded-lg p-3">
+                    <div className="bg-muted rounded p-3">
                       <code className="text-body-sm font-mono break-all">{item.command}</code>
                     </div>
                   </CardContent>

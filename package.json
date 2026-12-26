@@ -14,6 +14,7 @@
     "biome:lint:fix": "biome lint --write .",
     "build": "next build",
     "dev": "next dev",
+    "ds:check": "szum-ds check app components features",
     "knip": "knip",
     "knip:ci": "knip --reporter github-actions",
     "start": "next start",

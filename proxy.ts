@@ -1,34 +1,27 @@
+import { getLogger } from "@logtape/logtape";
 import { type NextRequest, NextResponse } from "next/server";
-import { createLogger } from "~/lib/logger";
+
+const log = getLogger(["app", "proxy"]);
 
 export function proxy(request: NextRequest) {
-  const startTime = Date.now();
   const requestId = crypto.randomUUID();
 
-  // Create a logger with request context
-  const requestLogger = createLogger({
+  // The path without the query string, which may hold personal data or a token. There is no "completed" line:
+  // the proxy returns before the route runs, so it knows neither the status nor the duration.
+  log.info("Incoming request", {
     method: request.method,
+    path: request.nextUrl.pathname,
     requestId,
-    url: request.url,
     userAgent: request.headers.get("user-agent")
   });
 
-  requestLogger.info("Incoming request");
-
-  // Continue with the request
-  const response = NextResponse.next();
+  // Forward the request ID to the handlers; withRequestContext reads it there
+  const headers = new Headers(request.headers);
+  headers.set("X-Request-ID", requestId);
+  const response = NextResponse.next({ request: { headers } });
 
   // Add request ID to response headers
   response.headers.set("X-Request-ID", requestId);
-
-  // Log the response
-  const duration = Date.now() - startTime;
-  void requestLogger
-    .withMetadata({
-      duration,
-      status: response.status
-    })
-    .info("Request completed");
 
   return response;
 }

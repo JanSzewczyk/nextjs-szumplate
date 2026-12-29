@@ -17,7 +17,7 @@ export const env = createEnv({
       .enum(["true", "false", "0", "1"])
       .optional()
       .transform((value) => value === "true" || value === "1"),
-    LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).optional().default("info"),
+    LOG_LEVEL: z.enum(["fatal", "error", "warning", "info", "debug", "trace"]).optional().default("info"),
     NODE_ENV: z.enum(["development", "test", "production"]),
     VERCEL_URL: z.string().optional()
   },

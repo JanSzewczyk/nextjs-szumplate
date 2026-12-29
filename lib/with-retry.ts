@@ -1,7 +1,7 @@
-import { createLogger } from "~/lib/logger";
+import { getLogger } from "@logtape/logtape";
 import type { ServiceError } from "~/lib/service-error";
 
-const log = createLogger({ module: "retry" });
+const log = getLogger(["app", "retry"]);
 
 type RetryOptions = {
   /** Total attempts, first call included. */
@@ -33,7 +33,7 @@ export async function withRetry<T, E extends ServiceError<string> = ServiceError
     const wait = error.retryAfterMs !== undefined ? Math.min(error.retryAfterMs, maxDelayMs) : backoff;
     const delayMs = Math.round(jitter ? wait * (0.5 + Math.random() * 0.5) : wait);
 
-    log.withMetadata({ ...context, attempt, delayMs, errorCode: error.code, maxAttempts }).warn("Retrying");
+    log.warn("Retrying", { ...context, attempt, delayMs, errorCode: error.code, maxAttempts });
     await new Promise((resolve) => setTimeout(resolve, delayMs));
   }
 }

@@ -75,10 +75,10 @@ export const TECH_STACK: Record<string, TechCategory> = {
   infrastructure: {
     items: [
       {
-        description: "Fast JSON logger for Node.js",
-        href: "https://getpino.io",
-        name: "Pino",
-        src: "/pino.svg"
+        description: "Structured logging for any runtime",
+        href: "https://logtape.org",
+        name: "LogTape",
+        src: "/logtape.svg"
       },
       {
         description: "TypeScript-first schema validation",

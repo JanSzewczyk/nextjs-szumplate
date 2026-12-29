@@ -79,14 +79,14 @@ npm run analyze               # Bundle analyzer
 - **Biome** (lint + format), **Knip** (dead code / unused dependency detection)
 - **@szum-tech/design-system** (UI components)
 - **Vitest** (unit & integration tests), **Playwright** (E2E), **Storybook** (component development)
-- **Zod** (validation), **LogLayer + Pino** (logging), **next-themes** (theming)
+- **Zod** (validation), **LogTape** (logging), **next-themes** (theming)
 
 ### Path Aliases
 
 Use `~/` prefix for absolute imports (configured in tsconfig.json):
 
 ```typescript
-import logger from "~/lib/logger";
+import { configureLogging } from "~/lib/logging";
 import { env } from "~/data/env/server";
 ```
 
@@ -95,13 +95,14 @@ import { env } from "~/data/env/server";
 - **app/**: Next.js App Router pages, layouts, and API routes
 - **features/**: Feature-based modules (see structure below)
 - **components/**: Shared reusable components (ui/, layout/, providers/)
-- **lib/**: Utilities and configurations (logger)
+- **lib/**: Utilities and configurations (logging, request context)
+- **instrumentation.ts**: Server start hook; configures logging
 - **utils/**, **types/**: Shared helpers and global types (`types/reset.d.ts` loads ts-reset)
 - **proxy.ts**: Request middleware (request ID + request logging)
 - **data/env/**: T3 Env type-safe environment variables (server.ts, client.ts)
 - **constants/**: Static data and configuration constants
 - **tests/e2e/**: Playwright E2E tests (\*.e2e.ts pattern)
-- **tests/unit/**: Vitest unit tests (\*.test.ts pattern); colocated tests (e.g. `lib/logger.test.ts`) also run in
+- **tests/unit/**: Vitest unit tests (\*.test.ts pattern); colocated tests (e.g. `lib/logging.test.ts`) also run in
   the `unit` project
 
 ### Feature Module Structure
@@ -126,15 +127,24 @@ Environment variables are validated at build-time using T3 Env:
 
 ### Logging
 
-Uses LogLayer on top of Pino (`lib/logger.ts`); logs are also written to `tmp/app.log` and `tmp/audit.json`
-(gitignored). Create child loggers with context:
+Uses [LogTape](https://logtape.org). `lib/logging.ts` is the only place that configures it and `instrumentation.ts`
+calls it at server start; in development logs are also written to `tmp/app.log` (gitignored). Each file gets its own
+logger, with the category as an array under `app`:
 
 ```typescript
-import logger, { createLogger } from "~/lib/logger";
-const apiLogger = createLogger({ module: "api" });
+import { getLogger } from "@logtape/logtape";
+
+const log = getLogger(["app", "budgets", "service"]);
+
+log.info("Budget created", { budgetId });
+log.error("Save budget failed", { error, budgetId });
 ```
 
-Request logging is handled automatically via `proxy.ts` with request ID tracking.
+- `proxy.ts` creates the request ID and logs the request. Wrap a route handler or server action in
+  `withRequestContext` (`lib/request-context.ts`) and every log line inside it, in any module, carries `requestId`.
+- Sensitive fields are dropped by name in `lib/logging.ts`; this is a safety net, never log a secret on purpose.
+- In unit tests LogTape is unconfigured and silent. A test that asserts on logs uses `createLogRecorder` from
+  `@logtape/testing` (see `tests/unit/proxy.test.ts`).
 
 ### Testing Configuration
 
@@ -175,7 +185,6 @@ The app uses `next-themes` for dark/light/system theme switching:
 ### Next.js Configuration
 
 - React Compiler enabled (`reactCompiler: true`)
-- Pino externalized for server-side logging
 - Bundle analyzer available via `ANALYZE=true`
 
 ## Conventions
@@ -192,6 +201,6 @@ The app uses `next-themes` for dark/light/system theme switching:
 | Components      | Add `'use client'` unnecessarily                       | Default to Server Components                        |
 | Memoization     | Use `useMemo`/`useCallback`/`memo` with React Compiler | Let compiler optimize automatically                 |
 | Imports         | Use relative paths (`../../../lib/utils`)              | Use path aliases (`~/lib/utils`)                    |
-| Logging         | Use `console.log` in production code                   | Use structured Pino logging (`logger.info(...)`)    |
+| Logging         | Use `console.log` in production code                   | Use a LogTape logger (`log.info(...)`)    |
 | `useFormStatus` | Use in same component as `<form>`                      | Use in a child component inside the form            |
 | Server Actions  | Return untyped objects                                 | Use standardized response types with Zod validation |

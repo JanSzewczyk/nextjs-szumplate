@@ -42,7 +42,7 @@ export const FEATURES: Array<Feature> = [
   },
   {
     description:
-      "Pino logger with pretty-print dev mode and production JSON output. Create child loggers with contextual metadata.",
+      "LogTape with pretty-print dev mode and production JSON lines. One logger per module, with the request ID on every line.",
     iconName: "FileTextIcon",
     title: "Structured Logging"
   },

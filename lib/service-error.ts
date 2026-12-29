@@ -14,7 +14,7 @@ export const ServiceErrorCode = {
 export type ServiceErrorCode = (typeof ServiceErrorCode)[keyof typeof ServiceErrorCode];
 
 type ServiceErrorOptions = {
-  /** The raw error this one wraps; log it with log.withError(raw), never return it to the client. */
+  /** The raw error this one wraps; log it as `{ error: raw }`, never return it to the client. */
   cause?: unknown;
   /** Wait requested by the upstream (Retry-After), in milliseconds. */
   retryAfterMs?: number;

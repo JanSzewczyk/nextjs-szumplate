@@ -1,62 +1,58 @@
+import { configureSync, resetSync } from "@logtape/logtape";
+import { createLogRecorder } from "@logtape/testing/recorder";
 import { NextRequest } from "next/server";
-import { beforeEach, describe, expect, test, vi } from "vitest";
-import { createLogger } from "~/lib/logger";
+import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { proxy } from "~/proxy";
 
-vi.mock("~/lib/logger", () => {
-  const mockLogger = {
-    info: vi.fn(),
-    withMetadata: vi.fn()
-  };
-  mockLogger.withMetadata.mockReturnValue(mockLogger);
-
-  return {
-    createLogger: vi.fn(() => mockLogger)
-  };
-});
+const recorder = createLogRecorder();
 
 describe("proxy", () => {
   beforeEach(() => {
-    vi.mocked(createLogger).mockClear();
+    recorder.clear();
+    configureSync({
+      loggers: [
+        { category: "app", sinks: ["recorder"] },
+        { category: ["logtape", "meta"], sinks: [] }
+      ],
+      sinks: { recorder: recorder.sink }
+    });
   });
 
-  test("creates a request-scoped logger with method, url and userAgent", () => {
-    const request = new NextRequest("https://example.com/api/health", {
+  afterEach(() => {
+    resetSync();
+  });
+
+  test("logs the incoming request with its id, method, path and userAgent", () => {
+    const request = new NextRequest("https://example.com/api/health?token=s3cr3t", {
       headers: { "user-agent": "vitest" },
       method: "GET"
     });
 
-    proxy(request);
+    const response = proxy(request);
 
-    expect(createLogger).toHaveBeenCalledWith({
-      method: "GET",
-      requestId: expect.any(String),
-      url: request.url,
-      userAgent: "vitest"
+    const logged = recorder.find({
+      category: ["app", "proxy"],
+      level: "info",
+      message: "Incoming request",
+      properties: {
+        method: "GET",
+        path: "/api/health",
+        requestId: response.headers.get("X-Request-ID"),
+        userAgent: "vitest"
+      }
     });
+    expect(logged).toBeDefined();
+    expect(JSON.stringify(recorder.records)).not.toContain("s3cr3t");
   });
 
-  test("logs the incoming request and the completed request", () => {
-    const request = new NextRequest("https://example.com/", { method: "GET" });
-
-    proxy(request);
-
-    const requestLogger = vi.mocked(createLogger).mock.results[0]?.value;
-    expect(requestLogger.info).toHaveBeenCalledWith("Incoming request");
-    expect(requestLogger.withMetadata).toHaveBeenCalledWith({
-      duration: expect.any(Number),
-      status: expect.any(Number)
-    });
-    expect(requestLogger.info).toHaveBeenCalledWith("Request completed");
-  });
-
-  test("sets the X-Request-ID response header to the same id used for logging", () => {
-    const request = new NextRequest("https://example.com/", { method: "GET" });
+  test("forwards its own request id to the handlers, whatever the client sent", () => {
+    const request = new NextRequest("https://example.com/", { headers: { "x-request-id": "from-client" } });
 
     const response = proxy(request);
     const requestId = response.headers.get("X-Request-ID");
 
-    expect(requestId).toBeTruthy();
-    expect(createLogger).toHaveBeenCalledWith(expect.objectContaining({ requestId }));
+    expect(requestId).toMatch(/^[0-9a-f-]{36}$/);
+    // How NextResponse.next({ request: { headers } }) hands a header to the route handler
+    expect(response.headers.get("x-middleware-request-x-request-id")).toBe(requestId);
   });
 });

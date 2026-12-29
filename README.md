@@ -72,8 +72,8 @@ back, relax, and get ready to conquer the whole world with your new awesome app!
   — Type-safe environment variable management with build-time validation
 - [![Bundle Analyzer](https://img.shields.io/github/package-json/dependency-version/JanSzewczyk/nextjs-szumplate/@next/bundle-analyzer?label=Bundle%20Analyzer)](https://www.npmjs.com/package/@next/bundle-analyzer)
   — Bundle size analysis for Client, Server, and Edge environments
-- [![Pino](https://img.shields.io/github/package-json/dependency-version/JanSzewczyk/nextjs-szumplate/pino?label=Pino)](https://getpino.io/)
-  — High-performance structured JSON logging with automatic request tracking
+- [![LogTape](https://img.shields.io/github/package-json/dependency-version/JanSzewczyk/nextjs-szumplate/@logtape/logtape?label=LogTape)](https://logtape.org/)
+  — Structured JSON logging with automatic request tracking
 - [![next-themes](https://img.shields.io/github/package-json/dependency-version/JanSzewczyk/nextjs-szumplate/next-themes?label=next-themes)](https://github.com/pacocoursey/next-themes)
   — Dark/light/system theme switching with localStorage persistence
 - **⚕️ Health Checks** — Kubernetes-compatible endpoint at `/api/health` with aliases `/healthz`, `/health`, `/ping`
@@ -382,34 +382,37 @@ If required variables are missing at build time:
 
 ## 📝 Logging
 
-This template uses [Pino](https://getpino.io/), one of the fastest logging libraries for Node.js, with structured JSON
-output optimized for Next.js App Router and Turbopack.
+This template uses [LogTape](https://logtape.org/), a zero-dependency structured logger, configured once in
+`lib/logging.ts` and started from `instrumentation.ts`.
 
 ### Features
 
-- ✅ **High Performance** — Minimal overhead with fast JSON serialization
 - ✅ **Structured Logging** — JSON-formatted logs ready for log aggregation tools (Datadog, ELK, CloudWatch, Grafana
   Loki)
-- ✅ **Request Tracking** — Automatic request ID (UUID) via middleware with `X-Request-ID` response header
-- ✅ **Redaction** — Sensitive fields (passwords, tokens, secrets, `authorization` headers) are stripped from
-  log output automatically
-- ✅ **Server/Client Split** — Server-side code uses the structured logger (`~/lib/logger`); client-side error
+- ✅ **Request Tracking** — `proxy.ts` creates a request ID, returns it as `X-Request-ID` and forwards it to the handlers;
+  `withRequestContext` puts it on every log line written while the request is handled
+- ✅ **Redaction** — Sensitive fields (passwords, tokens, secrets, cookies, `authorization` headers) are dropped at any
+  depth from the JSON output and `tmp/app.log`; the development console prints them
+- ✅ **Server/Client Split** — Server-side code uses LogTape (`lib/logging.ts`); client-side error
   boundaries use the browser console (see below — these are two independent mechanisms)
 - ✅ **Type-safe** — `LOG_LEVEL` environment variable validated with TypeScript
 
 ### Usage
 
 ```typescript
-import logger, { createLogger } from "~/lib/logger";
+import { getLogger } from "@logtape/logtape";
 
-// Basic logging
-logger.info("User logged in successfully");
-logger.warn("API rate limit approaching");
-logger.withContext({ userId: "123" }).withError(new Error("Request failed")).error("Failed to fetch user data");
+// One logger per file; the category names the module
+const log = getLogger(["app", "users", "service"]);
 
-// Context logger — persists context in every log line
-const apiLogger = createLogger({ module: "api", service: "user-service" });
-apiLogger.info("Processing request");
+log.info("User logged in", { userId: "123" });
+log.warn("API rate limit approaching", { remaining: 5 });
+log.error("Fetch user data failed", { error, userId: "123" });
+
+// Every line inside carries the request ID, in any module
+export function GET() {
+  return withRequestContext(async () => NextResponse.json(await getUsers()));
+}
 ```
 
 ### Log Levels
@@ -420,13 +423,13 @@ Control verbosity via the `LOG_LEVEL` environment variable (add to `.env.local`)
 LOG_LEVEL=debug
 ```
 
-Available levels (highest to lowest priority): `fatal` | `error` | `warn` | `info` (default) | `debug` | `trace`
+Available levels (highest to lowest priority): `fatal` | `error` | `warning` | `info` (default) | `debug` | `trace`
 
 ### Built-in Logging
 
 The template automatically logs in these areas:
 
-- **Request middleware** (`proxy.ts`) — every HTTP request logs method, URL, user agent, status, and duration
+- **Request middleware** (`proxy.ts`) — every HTTP request logs its method, path, user agent and request ID
 - **Health check API** (`app/api/health/route.ts`) — logs each health probe
 - **Error boundaries** (`app/error.tsx`, `app/global-error.tsx`) — these are Client Components, so they don't have
   access to the server-side logger. They log caught errors with `console.error` in the browser console instead —
@@ -437,18 +440,18 @@ The template automatically logs in these areas:
 ### Production Best Practices
 
 ```typescript
-// Include context objects for searchability
-logger.withMetadata({ userId, orderId, error }).error("Order processing failed");
+// Constant message, values as properties
+log.info("Order created", { orderId, userId });
 
 // Never log sensitive data
-logger.withMetadata({ userId: user.id }).info("User login"); // ✅
-logger.withMetadata({ password: user.password }).info("User login"); // ❌
+log.info("User login", { userId: user.id }); // ✅
+log.info("User login", { password: user.password }); // ❌
 
-// Always pass error objects for full stack traces
+// Pass the error object as `error` to keep its stack and cause
 try {
   // ...
 } catch (error) {
-  logger.withMetadata({ error }).error("Operation failed");
+  log.error("Order processing failed", { error, orderId });
 }
 ```
 
@@ -535,7 +538,7 @@ nextjs-szumplate/
 ├── data/
 │   └── env/              # T3 Env type-safe environment variable definitions
 ├── features/             # Feature-based modules (components, schemas, server)
-├── lib/                  # Utility functions and configurations (logger)
+├── lib/                  # Utility functions and configurations (logging)
 ├── public/               # Static assets (images, icons, SVGs)
 ├── stories/              # Standalone Storybook stories
 ├── tests/
@@ -548,6 +551,7 @@ nextjs-szumplate/
 ├── next.config.ts        # Next.js configuration
 ├── playwright.config.ts  # Playwright E2E test configuration
 ├── postcss.config.js     # PostCSS and Tailwind CSS configuration
+├── instrumentation.ts    # Server start hook (logging setup)
 ├── proxy.ts              # Request logging middleware
 ├── release.config.js     # Semantic Release configuration
 ├── tsconfig.json         # TypeScript compiler options and path aliases
@@ -562,7 +566,7 @@ nextjs-szumplate/
 - **`components/`** — Shared, reusable UI components with co-located Storybook stories
 - **`data/env/`** — T3 Env type-safe environment variable definitions (server + client)
 - **`features/`** — Feature-based modules with related components, Zod schemas, and server actions
-- **`lib/`** — Utilities, helpers, and third-party library configurations (logger)
+- **`lib/`** — Utilities, helpers, and third-party library configurations (logging)
 - **`tests/`** — Test files organized by type: unit (Vitest) and E2E (Playwright)
 
 ### Important Configuration Files

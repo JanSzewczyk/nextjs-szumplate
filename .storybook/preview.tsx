@@ -34,8 +34,8 @@ function ThemeDecorator({ children }: { children: React.ReactNode }) {
     const channel = (
       window as unknown as {
         __STORYBOOK_ADDONS_CHANNEL__?: {
-          on: (event: string, callback: (isDark: boolean) => void) => void;
-          removeListener: (event: string, callback: (isDark: boolean) => void) => void;
+          on(event: string, callback: (isDark: boolean) => void): void;
+          removeListener(event: string, callback: (isDark: boolean) => void): void;
         };
       }
     ).__STORYBOOK_ADDONS_CHANNEL__;

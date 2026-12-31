@@ -197,7 +197,7 @@ export default function Home() {
                           <Icon className="text-primary size-6" />
                         </div>
                         <div className="flex gap-2">
-                          {pkg.docsUrl && (
+                          {pkg.docsUrl ? (
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <Button asChild size="sm" variant="ghost">
@@ -213,7 +213,7 @@ export default function Home() {
                               </TooltipTrigger>
                               <TooltipContent>Documentation</TooltipContent>
                             </Tooltip>
-                          )}
+                          ) : null}
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <Button asChild size="sm" variant="ghost">

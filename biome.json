@@ -110,11 +110,18 @@
         "noVoidTypeReturn": "error",
         "useExhaustiveDependencies": "warn",
         "useHookAtTopLevel": "error",
-        "useJsxKeyInIterable": "warn"
+        "useJsxKeyInIterable": "error"
       },
       "nursery": {
         "noFloatingPromises": "error",
         "noMisusedPromises": "error",
+        "useConsistentFunctionStyle": {
+          "level": "error",
+          "options": {
+            "style": "declaration"
+          }
+        },
+        "useReactCompiler": "error",
         "useTailwindSortedClasses": {
           "fix": "safe",
           "level": "warn"
@@ -126,8 +133,30 @@
         "noDangerouslySetInnerHtmlWithChildren": "error"
       },
       "style": {
+        "noEnum": "error",
         "noNamespace": "error",
         "noParameterAssign": "error",
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "react": {
+                "allowImportNames": ["*"],
+                "message": "Use `import * as React from \"react\"`."
+              },
+              "storybook/test": {
+                "importNames": ["userEvent", "within", "canvas"],
+                "message": "Take it from the test function's parameters."
+              }
+            },
+            "patterns": [
+              {
+                "group": ["../../**"],
+                "message": "Use the `~/` alias."
+              }
+            ]
+          }
+        },
         "useAsConstAssertion": "error",
         "useConsistentArrayType": {
           "level": "error",
@@ -136,6 +165,12 @@
           }
         },
         "useConsistentBuiltinInstantiation": "error",
+        "useConsistentMethodSignatures": {
+          "level": "error",
+          "options": {
+            "style": "method"
+          }
+        },
         "useConsistentTestIt": {
           "level": "error",
           "options": {
@@ -149,13 +184,14 @@
         "useTemplate": "warn"
       },
       "suspicious": {
-        "noArrayIndexKey": "warn",
+        "noArrayIndexKey": "error",
         "noCommentText": "error",
         "noConsole": "warn",
         "noDoubleEquals": "error",
         "noDuplicateJsxProps": "error",
         "noExplicitAny": "error",
         "noExtraNonNullAssertion": "error",
+        "noLeakedRender": "error",
         "noMisleadingInstantiator": "error",
         "noThenProperty": "error",
         "noUnsafeDeclarationMerging": "error",

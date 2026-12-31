@@ -3,7 +3,7 @@
 import { Button } from "@szum-tech/design-system";
 import * as React from "react";
 
-export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function Error({ error, reset }: { error: Error & { digest?: string }; reset(): void }) {
   React.useEffect(() => {
     // biome-ignore lint/suspicious/noConsole: client error boundary logs to the browser console
     console.error("Application error occurred", {
